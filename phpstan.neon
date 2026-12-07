@@ -1,0 +1,14 @@
+includes:
+    - vendor/larastan/larastan/extension.neon
+
+parameters:
+    level: 6
+    paths:
+        - app
+    # Laravel 11+ models declare their casts in a casts() method; larastan only
+    # reads them when this is switched on.
+    parseModelCastsMethod: true
+    checkOctaneCompatibility: false
+    # Model attributes are documented through casts and migrations; treat those
+    # types as hints rather than certainties so nullability stays honest.
+    treatPhpDocTypesAsCertain: false
