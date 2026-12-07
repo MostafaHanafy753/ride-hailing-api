@@ -1,0 +1,49 @@
+services:
+  api:
+    build: .
+    ports:
+      - "8000:8000"
+    environment:
+      APP_NAME: "Ride Hailing API"
+      APP_ENV: local
+      APP_DEBUG: "true"
+      # Demo key only. Generate your own with `php artisan key:generate` anywhere real.
+      APP_KEY: "base64:7gubkMQiAIdDk4YI0byffdpnV4GMJfN5zi5H5S+gdOk="
+      APP_URL: http://localhost:8000
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/database/database.sqlite
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      SESSION_DRIVER: database
+      RIDE_CURRENCY: USD
+      RIDE_PAYMENT_WEBHOOK_SECRET: whsec_demo_local
+    volumes:
+      - sqlite:/var/www/html/database
+    healthcheck:
+      test: ["CMD", "php", "-r", "exit(@fsockopen('127.0.0.1', 8000) ? 0 : 1);"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  worker:
+    build: .
+    command: ["php", "artisan", "queue:work", "--tries=3", "--sleep=1"]
+    depends_on:
+      - api
+    environment:
+      APP_NAME: "Ride Hailing API"
+      APP_ENV: local
+      APP_DEBUG: "true"
+      APP_KEY: "base64:7gubkMQiAIdDk4YI0byffdpnV4GMJfN5zi5H5S+gdOk="
+      DB_CONNECTION: sqlite
+      DB_DATABASE: /var/www/html/database/database.sqlite
+      CACHE_STORE: database
+      QUEUE_CONNECTION: database
+      SESSION_DRIVER: database
+      RIDE_CURRENCY: USD
+      RIDE_PAYMENT_WEBHOOK_SECRET: whsec_demo_local
+    volumes:
+      - sqlite:/var/www/html/database
+
+volumes:
+  sqlite:
